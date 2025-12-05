@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Business Site</title>
+<style>
+/* --- Reset & Base --- */
+* {box-sizing: border-box; margin:0; padding:0;}
+body {font-family: Arial, sans-serif; background:#e6f2ff; scroll-behavior: smooth;}
+header {background:#3399ff; color:white; padding:20px; text-align:center; position: sticky; top:0; z-index:1000;}
+nav a {margin:0 15px; color:white; text-decoration:none; font-weight:bold; transition: color 0.3s;}
+nav a:hover {color:#ffcc00;}
+section {padding:50px 20px; text-align:center; transition: opacity 0.5s ease;}
+.card {display:inline-block; background:white; padding:20px; margin:10px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); width:250px; transition: transform 0.3s;}
+.card:hover {transform: translateY(-10px);}
+.card img {border-radius:10px;width:100%;height:auto;}
+.auth-container {display:flex; justify-content:center; flex-wrap:wrap; gap:30px; margin-top:30px;}
+.auth-box {background:white; padding:25px; border-radius:10px; box-shadow:0 0 15px rgba(0,0,0,0.2); width:300px; transition: transform 0.3s;}
+.auth-box:hover {transform: scale(1.02);}
+input {padding:10px;width:90%; margin:10px 0; border-radius:5px; border:1px solid #ccc;}
+button {background:#3399ff;color:white;border:none;padding:10px 20px;border-radius:5px; cursor:pointer;margin-top:10px; transition: background 0.3s;}
+button:hover {background:#2673cc;}
+footer {background:#3399ff;color:white;text-align:center;padding:20px;margin-top:50px;}
+h2 {color:#004080; margin-bottom:20px;}
+.tab-buttons {margin-bottom:15px; display:flex; justify-content:center; gap:10px;}
+.tab-buttons button {flex:1; padding:10px; border-radius:5px; border:none; cursor:pointer; background:#3399ff; color:white; transition: background 0.3s;}
+.tab-buttons button.active {background:#2673cc;}
+.tab-content {opacity:0; max-height:0; overflow:hidden; transition: opacity 0.5s ease, max-height 0.5s ease;}
+.tab-content.active {opacity:1; max-height:500px;}
+#team-page, #admin-page {display:none; padding:50px; transition: opacity 0.5s;}
+ul {list-style:none; padding:0;}
+li {background:white; margin:5px 0; padding:10px; border-radius:5px; box-shadow:0 0 5px rgba(0,0,0,0.1);}
+/* Responsive */
+@media (max-width:768px) {
+.auth-container {flex-direction: column; align-items:center;}
+.card {width:90%;}
+.auth-box {width:90%;}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>My Professional Business</h1>
+<nav>
+<a href="#services">Services</a>
+<a href="#contact">Authentication</a>
+<a href="#team-page">Team</a>
+<a href="#admin-page">Admin Panel</a>
+</nav>
+</header>
+
+<section id="hero">
+<h2>Welcome to Our Business</h2>
+<p>Your success is our top priority.</p>
+<img src="https://picsum.photos/id/1005/600/300" alt="Business Image">
+</section>
+
+<section id="services">
+<h2>Our Services</h2>
+<div class="card">
+<img src="https://picsum.photos/id/1011/200/200" alt="Service 1">
+<h3>Service 1</h3>
+<p>High quality and reliable.</p>
+</div>
+<div class="card">
+<img src="https://picsum.photos/id/1012/200/200" alt="Service 2">
+<h3>Service 2</h3>
+<p>Professional and trusted.</p>
+</div>
+<div class="card">
+<img src="https://picsum.photos/id/1013/200/200" alt="Service 3">
+<h3>Service 3</h3>
+<p>Expert solutions for you.</p>
+</div>
+</section>
+
+<section id="contact">
+<h2>Authentication</h2>
+<div class="auth-container">
+
+<!-- Email Auth Tabs -->
+<div class="auth-box">
+<div class="tab-buttons">
+<button id="tab-register-btn" class="active">Register</button>
+<button id="tab-login-btn">Login</button>
+</div>
+
+<div id="register-tab" class="tab-content active">
+<h3>Email Registration</h3>
+<input type="email" id="email-register" placeholder="Enter Email"><br>
+<input type="password" id="password-register" placeholder="Enter Password"><br>
+<button onclick="registerEmail()">Register</button>
+</div>
+
+<div id="login-tab" class="tab-content">
+<h3>Email Login</h3>
+<input type="email" id="email-login" placeholder="Enter Email"><br>
+<input type="password" id="password-login" placeholder="Enter Password"><br>
+<button onclick="loginEmail()">Login</button>
+</div>
+</div>
+
+<!-- Phone Verification -->
+<div class="auth-box">
+<h3>Phone Verification</h3>
+<input type="text" id="phone" placeholder="+91 1234567890"><br>
+<button id="phone-signin-btn" onclick="sendPhoneOTP()">Send OTP</button><br><br>
+<input type="text" id="otp" placeholder="Enter OTP"><br>
+<button onclick="verifyPhoneOTP()">Verify OTP</button>
+</div>
+
+</div>
+</section>
+
+<!-- Team Page -->
+<section id="team-page">
+<h2>Welcome to the Team!</h2>
+<p>You are successfully authenticated.</p>
+<button onclick="alert('You joined the team!')">Join Team</button>
+</section>
+
+<!-- Admin Page -->
+<section id="admin-page">
+<h2>Admin Panel</h2>
+<ul id="user-list"></ul>
+</section>
+
+<footer>
+&copy; 2025 My Professional Business. All rights reserved.
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyCnp5DXEqKFbzlikq8Ax1GL6-9KSvpa3vk",
+  authDomain: "planning-with-ai-45048.firebaseapp.com",
+  projectId: "planning-with-ai-45048",
+  storageBucket: "planning-with-ai-45048.firebasestorage.app",
+  messagingSenderId: "562836659064",
+  appId: "1:562836659064:web:8353f8dad630f745c4c68d"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Tab functionality
+const registerBtn = document.getElementById('tab-register-btn');
+const loginBtn = document.getElementById('tab-login-btn');
+const registerTab = document.getElementById('register-tab');
+const loginTab = document.getElementById('login-tab');
+
+registerBtn.addEventListener('click', ()=>{
+registerBtn.classList.add('active'); loginBtn.classList.remove('active');
+registerTab.classList.add('active'); loginTab.classList.remove('active');
+});
+
+loginBtn.addEventListener('click', ()=>{
+loginBtn.classList.add('active'); registerBtn.classList.remove('active');
+loginTab.classList.add('active'); registerTab.classList.remove('active');
+});
+
+// Phone Auth
+window.onload = () => {
+window.recaptchaVerifier = new RecaptchaVerifier('phone-signin-btn', {
+'size': 'invisible',
+'callback': () => { console.log("reCAPTCHA solved"); }
+}, auth);
+}
+
+window.sendPhoneOTP = async () => {
+const phoneNumber = document.getElementById('phone').value;
+const appVerifier = window.recaptchaVerifier;
+signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+.then(async (confirmationResult) => {
+window.confirmationResult = confirmationResult;
+alert("OTP sent to " + phoneNumber);
+})
+.catch((error) => { console.error(error); alert("Error sending OTP: " + error.message); });
+}
+
+window.verifyPhoneOTP = async () => {
+const code = document.getElementById('otp').value;
+window.confirmationResult.confirm(code)
+.then(async (result) => {
+await setDoc(doc(db,"users",result.user.uid), { phone: result.user.phoneNumber });
+alert("Phone verified! Redirecting...");
+showSection('team-page');
+})
+.catch((error) => { console.error(error); alert("Invalid OTP: " + error.message); });
+}
+
+// Email Registration
+window.registerEmail = async () => {
+const email = document.getElementById('email-register').value;
+const password = document.getElementById('password-register').value;
+createUserWithEmailAndPassword(auth, email, password)
+.then(async (userCredential) => {
+await setDoc(doc(db,"users",userCredential.user.uid), { email: userCredential.user.email });
+alert("Registered successfully! Redirecting...");
+showSection('team-page');
+})
+.catch((error) => { console.error(error); alert("Registration failed: " + error.message); });
+}
+
+// Email Login
+window.loginEmail = async () => {
+const email = document.getElementById('email-login').value;
+const password = document.getElementById('password-login').value;
+signInWithEmailAndPassword(auth, email, password)
+.then(() => { alert("Login successful! Redirecting..."); showSection('team-page'); })
+.catch((error) => { console.error(error); alert("Login failed: " + error.message); });
+}
+
+// Show section with smooth transition
+function showSection(id){
+document.querySelectorAll('section').forEach(sec=>{
+sec.style.display='none';
+sec.style.opacity=0;
+});
+const sec = document.getElementById(id);
+sec.style.display='block';
+setTimeout(()=>{sec.style.opacity=1;},50);
+}
+
+// Admin Panel
+async function loadAdmin(){
+const usersSnapshot = await getDocs(collection(db,"users"));
+const list = document.getElementById("user-list");
+usersSnapshot.forEach(doc=>{
+let li = document.createElement("li");
+li.textContent = doc.data().email || doc.data().phone;
+list.appendChild(li);
+});
+}
+loadAdmin();
+</script>
+
+</body>
+</html>
